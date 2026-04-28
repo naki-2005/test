@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Descargador de Imágenes ZIP</title>
+    <title>Visor y Descargador de Imágenes</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <style>
         * {
@@ -40,11 +40,6 @@
             margin-bottom: 10px;
         }
 
-        .header p {
-            font-size: 1.1em;
-            opacity: 0.9;
-        }
-
         .content {
             padding: 30px;
         }
@@ -53,38 +48,20 @@
             margin-bottom: 30px;
         }
 
-        .input-section label {
-            display: block;
-            font-weight: 600;
-            margin-bottom: 10px;
-            color: #333;
-            font-size: 1.1em;
-        }
-
         textarea {
             width: 100%;
-            min-height: 400px;
+            min-height: 150px;
             padding: 15px;
             border: 2px solid #e0e0e0;
             border-radius: 10px;
             font-family: 'Courier New', monospace;
             font-size: 14px;
             resize: vertical;
-            transition: border-color 0.3s;
         }
 
         textarea:focus {
             outline: none;
             border-color: #667eea;
-        }
-
-        .example {
-            background: #f0f0f0;
-            padding: 10px;
-            border-radius: 8px;
-            margin-top: 10px;
-            font-size: 0.9em;
-            color: #666;
         }
 
         .controls {
@@ -103,26 +80,53 @@
             font-size: 1em;
             font-weight: 600;
             cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
+            transition: transform 0.2s;
         }
 
         button:hover {
             transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-        }
-
-        button:active {
-            transform: translateY(0);
-        }
-
-        button:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-            transform: none;
         }
 
         .clear-btn {
             background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            min-height: 200px;
+        }
+
+        .image-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+
+        .image-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .image-card img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .image-card .url {
+            padding: 8px;
+            font-size: 11px;
+            word-break: break-all;
+            color: #666;
+            background: #f8f9fa;
         }
 
         .status {
@@ -131,34 +135,6 @@
             padding: 15px;
             border-radius: 8px;
             margin-top: 20px;
-        }
-
-        .status h3 {
-            margin-bottom: 10px;
-            color: #333;
-        }
-
-        .progress-bar {
-            width: 100%;
-            height: 30px;
-            background: #e0e0e0;
-            border-radius: 15px;
-            overflow: hidden;
-            margin: 10px 0;
-            display: none;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
-            width: 0%;
-            transition: width 0.3s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-weight: bold;
-            font-size: 12px;
         }
 
         .log {
@@ -173,11 +149,6 @@
             margin-top: 10px;
         }
 
-        .log-entry {
-            margin: 5px 0;
-            word-break: break-all;
-        }
-
         .log-error {
             color: #ff6b6b;
         }
@@ -186,48 +157,9 @@
             color: #51cf66;
         }
 
-        .stats {
-            display: flex;
-            gap: 20px;
-            margin-top: 15px;
-            padding: 15px;
-            background: white;
-            border-radius: 8px;
-            border: 1px solid #e0e0e0;
-        }
-
-        .stat-item {
-            flex: 1;
-            text-align: center;
-        }
-
-        .stat-value {
-            font-size: 1.5em;
-            font-weight: bold;
-            color: #667eea;
-        }
-
-        .stat-label {
-            font-size: 0.85em;
-            color: #666;
-            margin-top: 5px;
-        }
-
         @media (max-width: 768px) {
-            .container {
-                margin: 10px;
-            }
-            
-            .header h1 {
-                font-size: 1.8em;
-            }
-            
-            .controls {
-                flex-direction: column;
-            }
-            
-            button {
-                width: 100%;
+            .gallery {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
             }
         }
     </style>
@@ -235,51 +167,32 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>📦 Descargador de Imágenes ZIP</h1>
-            <p>Pega tus URLs de imágenes y descárgalas todas en un solo archivo comprimido</p>
+            <h1>🖼️ Visor y Descargador de Imágenes</h1>
+            <p>Pega URLs de imágenes - se mostrarán automáticamente (la descarga ZIP puede fallar por CORS)</p>
         </div>
         
         <div class="content">
             <div class="input-section">
-                <label>📝 URLs de imágenes (una por línea)</label>
                 <textarea id="urlsTextarea" placeholder="https://ejemplo.com/imagen1.jpg
-https://ejemplo.com/imagen2.png
-https://ejemplo.com/imagen3.gif"></textarea>
-                <div class="example">
-                    💡 Ejemplo: https://picsum.photos/id/1/200/300.jpg<br>
-                    Cada URL debe estar en una línea separada. Soporta JPG, PNG, GIF, WebP, etc.
-                </div>
+https://ejemplo.com/imagen2.png"></textarea>
             </div>
             
             <div class="controls">
-                <button id="downloadBtn">📥 Descargar ZIP</button>
+                <button id="loadBtn">👁️ Mostrar imágenes</button>
+                <button id="downloadBtn">📥 Intentar descargar ZIP</button>
                 <button id="clearBtn" class="clear-btn">🗑️ Limpiar todo</button>
-                <button id="exampleBtn">📋 Cargar ejemplos</button>
+            </div>
+            
+            <div class="gallery" id="gallery">
+                <div style="text-align: center; color: #999; grid-column: 1/-1;">
+                    Las imágenes se mostrarán aquí al hacer clic en "Mostrar imágenes"
+                </div>
             </div>
             
             <div class="status">
-                <h3>📊 Estado del proceso</h3>
-                <div class="stats">
-                    <div class="stat-item">
-                        <div class="stat-value" id="totalCount">0</div>
-                        <div class="stat-label">URLs detectadas</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-value" id="processedCount">0</div>
-                        <div class="stat-label">Imágenes procesadas</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-value" id="errorCount">0</div>
-                        <div class="stat-label">Errores</div>
-                    </div>
-                </div>
-                
-                <div class="progress-bar" id="progressBar">
-                    <div class="progress-fill" id="progressFill">0%</div>
-                </div>
-                
+                <h3>📋 Registro</h3>
                 <div class="log" id="log">
-                    <div class="log-entry">💡 Listo para comenzar. Pega tus URLs y haz clic en "Descargar ZIP"</div>
+                    <div class="log-entry">💡 Listo. Pega URLs y haz clic en "Mostrar imágenes"</div>
                 </div>
             </div>
         </div>
@@ -287,15 +200,13 @@ https://ejemplo.com/imagen3.gif"></textarea>
 
     <script>
         const urlsTextarea = document.getElementById('urlsTextarea');
+        const loadBtn = document.getElementById('loadBtn');
         const downloadBtn = document.getElementById('downloadBtn');
         const clearBtn = document.getElementById('clearBtn');
-        const exampleBtn = document.getElementById('exampleBtn');
+        const gallery = document.getElementById('gallery');
         const log = document.getElementById('log');
-        const totalCountSpan = document.getElementById('totalCount');
-        const processedCountSpan = document.getElementById('processedCount');
-        const errorCountSpan = document.getElementById('errorCount');
-        const progressBar = document.getElementById('progressBar');
-        const progressFill = document.getElementById('progressFill');
+
+        let currentUrls = [];
 
         function addLog(message, type = 'info') {
             const logEntry = document.createElement('div');
@@ -310,17 +221,49 @@ https://ejemplo.com/imagen3.gif"></textarea>
             log.scrollTop = log.scrollHeight;
         }
 
-        function updateStats() {
-            const text = urlsTextarea.value;
-            const urls = text.split('\n').filter(line => line.trim() && line.trim().match(/^https?:\/\/.+/i));
-            totalCountSpan.textContent = urls.length;
-        }
-
         function extractUrls() {
             const text = urlsTextarea.value;
             return text.split('\n')
                 .map(line => line.trim())
                 .filter(line => line && line.match(/^https?:\/\/.+/i));
+        }
+
+        function mostrarImagenes() {
+            const urls = extractUrls();
+            
+            if (urls.length === 0) {
+                addLog('❌ No hay URLs para mostrar', 'error');
+                return;
+            }
+            
+            currentUrls = urls;
+            gallery.innerHTML = '';
+            addLog(`🖼️ Mostrando ${urls.length} imágenes...`, 'success');
+            
+            urls.forEach((url, index) => {
+                const card = document.createElement('div');
+                card.className = 'image-card';
+                
+                const img = document.createElement('img');
+                img.src = url;
+                img.alt = `Imagen ${index + 1}`;
+                img.onerror = () => {
+                    addLog(`⚠️ No se pudo cargar: ${url}`, 'error');
+                    img.style.opacity = '0.3';
+                    img.style.border = '2px solid red';
+                };
+                img.onload = () => {
+                    addLog(`✅ Cargada correctamente: ${url.substring(0, 50)}...`, 'success');
+                };
+                
+                const urlDiv = document.createElement('div');
+                urlDiv.className = 'url';
+                urlDiv.textContent = url.length > 60 ? url.substring(0, 60) + '...' : url;
+                
+                card.appendChild(img);
+                card.appendChild(urlDiv);
+                gallery.appendChild(card);
+            });
         }
 
         function getFileNameFromUrl(url, index) {
@@ -329,80 +272,26 @@ https://ejemplo.com/imagen3.gif"></textarea>
             if (queryIndex !== -1) fileName = fileName.substring(0, queryIndex);
             
             if (!fileName || fileName.length === 0 || !fileName.includes('.')) {
-                const extension = url.match(/\.(jpg|jpeg|png|gif|webp|bmp|svg)/i);
-                if (extension) {
-                    fileName = `imagen-${index + 1}${extension[0]}`;
-                } else {
-                    fileName = `imagen-${index + 1}.jpg`;
-                }
+                fileName = `imagen-${index + 1}.jpg`;
             }
-            
             return fileName;
         }
 
-        async function downloadImageAsBlob(url, index) {
-            try {
-                addLog(`⬇️ Descargando: ${url}`, 'info');
-                
-                const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), 30000);
-                
-                const response = await fetch(url, {
-                    signal: controller.signal,
-                    mode: 'cors'
-                });
-                
-                clearTimeout(timeoutId);
-                
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-                }
-                
-                const contentType = response.headers.get('content-type');
-                if (!contentType || !contentType.startsWith('image/')) {
-                    throw new Error(`La URL no parece ser una imagen (Content-Type: ${contentType})`);
-                }
-                
-                const blob = await response.blob();
-                
-                if (blob.size === 0) {
-                    throw new Error('La imagen está vacía (0 bytes)');
-                }
-                
-                addLog(`✅ Imagen ${index + 1} descargada: ${(blob.size / 1024).toFixed(2)} KB`, 'success');
-                return blob;
-                
-            } catch (error) {
-                if (error.name === 'AbortError') {
-                    throw new Error('Timeout - La descarga tomó más de 30 segundos');
-                } else if (error.message.includes('Failed to fetch')) {
-                    throw new Error('Error CORS o la URL no es accesible');
-                } else {
-                    throw error;
-                }
-            }
-        }
-
-        async function descargarImagenesComoZip() {
+        async function descargarZip() {
             const urls = extractUrls();
             
             if (urls.length === 0) {
-                addLog('❌ No se encontraron URLs válidas. Asegúrate de poner una URL por línea.', 'error');
+                addLog('❌ No hay URLs para descargar', 'error');
                 return;
             }
             
             if (typeof JSZip === 'undefined') {
-                addLog('❌ Error: La librería JSZip no se cargó correctamente. Recarga la página.', 'error');
+                addLog('❌ Error: JSZip no cargado', 'error');
                 return;
             }
             
-            downloadBtn.disabled = true;
-            progressBar.style.display = 'block';
-            progressFill.style.width = '0%';
-            processedCountSpan.textContent = '0';
-            errorCountSpan.textContent = '0';
-            
-            addLog(`🚀 Iniciando descarga de ${urls.length} imágenes...`, 'info');
+            addLog(`🚀 Iniciando descarga de ${urls.length} imágenes...`);
+            addLog(`⚠️ ADVERTENCIA: La mayoría de sitios externos bloquearán esto por CORS`, 'error');
             
             const zip = new JSZip();
             let procesados = 0;
@@ -413,94 +302,74 @@ https://ejemplo.com/imagen3.gif"></textarea>
                 const fileName = getFileNameFromUrl(url, i);
                 
                 try {
-                    const blob = await downloadImageAsBlob(url, i);
+                    addLog(`⬇️ Descargando: ${url.substring(0, 60)}...`);
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 30000);
+                    
+                    const response = await fetch(url, {
+                        signal: controller.signal,
+                        mode: 'cors'
+                    });
+                    
+                    clearTimeout(timeoutId);
+                    
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+                    
+                    const blob = await response.blob();
                     zip.file(fileName, blob);
                     procesados++;
-                    processedCountSpan.textContent = procesados;
-                    
-                    const percent = ((i + 1) / urls.length) * 100;
-                    progressFill.style.width = `${percent}%`;
-                    progressFill.textContent = `${Math.round(percent)}%`;
+                    addLog(`✅ Descargada: ${fileName}`, 'success');
                     
                 } catch (error) {
                     errores++;
-                    errorCountSpan.textContent = errores;
-                    addLog(`❌ Error con ${url}: ${error.message}`, 'error');
+                    let errorMsg = error.message;
+                    if (error.message.includes('fetch') || error.message.includes('CORS')) {
+                        errorMsg = 'CORS bloqueó esta descarga. La imagen no puede ser empaquetada.';
+                    }
+                    addLog(`❌ Error con ${url.substring(0, 50)}: ${errorMsg}`, 'error');
                 }
             }
             
             if (procesados === 0) {
-                addLog('❌ No se pudo descargar ninguna imagen. Verifica las URLs y los permisos CORS.', 'error');
-                downloadBtn.disabled = false;
-                progressBar.style.display = 'none';
+                addLog('❌ No se pudo descargar ninguna imagen. Los sitios externos bloquean CORS.', 'error');
                 return;
             }
             
-            addLog(`📦 Generando archivo ZIP con ${procesados} imágenes...`, 'info');
-            
             try {
-                progressFill.textContent = 'Comprimiendo...';
+                addLog(`📦 Generando ZIP con ${procesados} imágenes...`);
                 const contenidoZip = await zip.generateAsync({ 
                     type: 'blob',
-                    compression: 'DEFLATE',
-                    compressionOptions: { level: 6 }
+                    compression: 'DEFLATE'
                 });
                 
                 const enlaceDescarga = document.createElement('a');
                 const urlDelZip = URL.createObjectURL(contenidoZip);
                 enlaceDescarga.href = urlDelZip;
-                
-                const fecha = new Date();
-                const nombreArchivo = `imagenes_${fecha.getFullYear()}-${fecha.getMonth()+1}-${fecha.getDate()}_${fecha.getHours()}-${fecha.getMinutes()}.zip`;
-                enlaceDescarga.download = nombreArchivo;
-                
+                enlaceDescarga.download = `imagenes_${Date.now()}.zip`;
                 document.body.appendChild(enlaceDescarga);
                 enlaceDescarga.click();
                 document.body.removeChild(enlaceDescarga);
                 URL.revokeObjectURL(urlDelZip);
                 
-                addLog(`🎉 ¡Éxito! ZIP descargado: ${(contenidoZip.size / 1024 / 1024).toFixed(2)} MB con ${procesados} imágenes. ${errores > 0 ? `(${errores} errores)` : ''}`, 'success');
+                addLog(`🎉 ZIP descargado! ${procesados} imágenes, ${errores} errores`, 'success');
                 
             } catch (error) {
-                addLog(`❌ Error al crear el ZIP: ${error.message}`, 'error');
+                addLog(`❌ Error al crear ZIP: ${error.message}`, 'error');
             }
-            
-            downloadBtn.disabled = false;
-            setTimeout(() => {
-                progressBar.style.display = 'none';
-                progressFill.style.width = '0%';
-            }, 2000);
         }
         
         function limpiarTodo() {
             urlsTextarea.value = '';
-            log.innerHTML = '<div class="log-entry">💡 Listo para comenzar. Pega tus URLs y haz clic en "Descargar ZIP"</div>';
-            processedCountSpan.textContent = '0';
-            errorCountSpan.textContent = '0';
-            updateStats();
-            addLog('🧹 Todo ha sido limpiado', 'info');
+            gallery.innerHTML = '<div style="text-align: center; color: #999; grid-column: 1/-1;">Las imágenes se mostrarán aquí al hacer clic en "Mostrar imágenes"</div>';
+            log.innerHTML = '<div class="log-entry">💡 Listo. Pega URLs y haz clic en "Mostrar imágenes"</div>';
+            addLog('🧹 Todo limpiado', 'info');
         }
         
-        function cargarEjemplos() {
-            const ejemplos = [
-                'https://picsum.photos/id/1/200/300.jpg',
-                'https://picsum.photos/id/2/200/300.jpg',
-                'https://picsum.photos/id/3/200/300.jpg',
-                'https://picsum.photos/id/4/200/300.jpg',
-                'https://picsum.photos/id/5/200/300.jpg'
-            ].join('\n');
-            
-            urlsTextarea.value = ejemplos;
-            updateStats();
-            addLog('📋 Ejemplos cargados. ¡Haz clic en "Descargar ZIP" para probar!', 'success');
-        }
-        
-        urlsTextarea.addEventListener('input', updateStats);
-        downloadBtn.addEventListener('click', descargarImagenesComoZip);
+        loadBtn.addEventListener('click', mostrarImagenes);
+        downloadBtn.addEventListener('click', descargarZip);
         clearBtn.addEventListener('click', limpiarTodo);
-        exampleBtn.addEventListener('click', cargarEjemplos);
-        
-        updateStats();
     </script>
 </body>
 </html>
